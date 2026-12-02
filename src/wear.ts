@@ -26,3 +26,28 @@ export function applyWear(max: bigint, events: readonly WearEvent[]): WearResult
   const condition: Condition = remaining === max ? "new" : remaining === 0n ? "spent" : "worn";
   return { ok: true, remaining, condition };
 }
+
+/**
+ * How many equal wear hits of `wearEach` (positive) take a full item to spent.
+ * Uses the same clamp as applyWear. 100 durability at 30 per hit is 4 hits.
+ */
+export function hitsUntilSpent(
+  max: bigint,
+  wearEach: bigint
+): { ok: false; reason: string } | { ok: true; hits: number } {
+  if (max <= 0n || max > 1_000_000n) {
+    return { ok: false, reason: "max must be from 1 to 1000000" };
+  }
+  if (wearEach <= 0n || wearEach > max) {
+    return { ok: false, reason: "wearEach must be from 1 to max" };
+  }
+  let remaining = max;
+  let hits = 0;
+  while (remaining > 0n) {
+    remaining -= wearEach;
+    if (remaining < 0n) remaining = 0n;
+    hits += 1;
+    if (hits > 1_000_000) return { ok: false, reason: "hit count exceeded 1000000" };
+  }
+  return { ok: true, hits };
+}
