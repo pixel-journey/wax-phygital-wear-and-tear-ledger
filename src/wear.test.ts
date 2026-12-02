@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyWear } from "./wear";
+import { applyWear, hitsUntilSpent } from "./wear";
 
 describe("wear", () => {
   it("clamps at zero and then accepts a repair", () => {
@@ -19,5 +19,17 @@ describe("wear", () => {
     expect(applyWear(10n, [])).toEqual({ ok: true, remaining: 10n, condition: "new" });
     expect(applyWear(10n, [{ at: 1, delta: 5n }])).toEqual({ ok: true, remaining: 10n, condition: "new" });
     expect(applyWear(10n, [{ at: 1, delta: -10n }])).toEqual({ ok: true, remaining: 0n, condition: "spent" });
+  });
+
+  it("100 durability at 30 per hit is spent on the fourth hit", () => {
+    const row = hitsUntilSpent(100n, 30n);
+    expect(row).toEqual({ ok: true, hits: 4 });
+    const events = [1, 2, 3, 4].map((at) => ({ at, delta: -30n }));
+    expect(applyWear(100n, events)).toEqual({ ok: true, remaining: 0n, condition: "spent" });
+    expect(applyWear(100n, events.slice(0, 3))).toEqual({
+      ok: true,
+      remaining: 10n,
+      condition: "worn",
+    });
   });
 });
