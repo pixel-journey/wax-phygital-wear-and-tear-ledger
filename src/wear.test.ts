@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyWear, hitsUntilSpent } from "./wear";
+import { applyWear, durabilityBps, hitsUntilSpent } from "./wear";
 
 describe("wear", () => {
   it("clamps at zero and then accepts a repair", () => {
@@ -31,5 +31,11 @@ describe("wear", () => {
       remaining: 10n,
       condition: "worn",
     });
+  });
+
+  it("10 of 100 is 1000 bps", () => {
+    expect(durabilityBps(10n, 100n)).toEqual({ ok: true, bps: 1000n });
+    expect(durabilityBps(100n, 100n)).toEqual({ ok: true, bps: 10000n });
+    expect(durabilityBps(0n, 100n)).toEqual({ ok: true, bps: 0n });
   });
 });
