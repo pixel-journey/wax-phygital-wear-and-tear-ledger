@@ -51,3 +51,13 @@ export function hitsUntilSpent(
   }
   return { ok: true, hits };
 }
+
+/** Floor basis points of remaining durability (0–10000). */
+export function durabilityBps(
+  remaining: bigint,
+  max: bigint
+): { ok: false; reason: string } | { ok: true; bps: bigint } {
+  if (max <= 0n) return { ok: false, reason: "max durability must be positive" };
+  if (remaining < 0n || remaining > max) return { ok: false, reason: "remaining out of range" };
+  return { ok: true, bps: (remaining * 10_000n) / max };
+}
