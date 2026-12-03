@@ -61,3 +61,13 @@ export function durabilityBps(
   if (remaining < 0n || remaining > max) return { ok: false, reason: "remaining out of range" };
   return { ok: true, bps: (remaining * 10_000n) / max };
 }
+
+/** True when remaining is exactly zero. */
+export function isSpent(remaining: bigint): boolean {
+  return remaining === 0n;
+}
+
+/** True when remaining equals max. */
+export function isNew(remaining: bigint, max: bigint): boolean {
+  return max > 0n && remaining === max;
+}
