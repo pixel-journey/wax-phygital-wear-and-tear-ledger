@@ -71,3 +71,8 @@ export function isSpent(remaining: bigint): boolean {
 export function isNew(remaining: bigint, max: bigint): boolean {
   return max > 0n && remaining === max;
 }
+
+/** True when remaining is strictly between 0 and max (partial wear). */
+export function isWorn(remaining: bigint, max: bigint): boolean {
+  return max > 0n && remaining > 0n && remaining < max;
+}
