@@ -76,3 +76,8 @@ export function isNew(remaining: bigint, max: bigint): boolean {
 export function isWorn(remaining: bigint, max: bigint): boolean {
   return max > 0n && remaining > 0n && remaining < max;
 }
+
+/** True when remaining is below max, including spent. No oracle. */
+export function isRepairable(remaining: bigint, max: bigint): boolean {
+  return max > 0n && remaining >= 0n && remaining < max;
+}
